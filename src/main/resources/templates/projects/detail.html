@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${project.name} + ' | CreateBox'">项目详情 | CreateBox</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<main class="page-shell">
+    <!-- 返回列表入口 -->
+    <a class="back-link" th:href="@{/projects}">← 返回项目列表</a>
+
+    <!-- 项目标题、状态和编辑入口 -->
+    <header class="detail-header">
+        <div>
+            <p class="eyebrow">项目档案</p>
+            <h1 th:text="${project.name}">项目名称</h1>
+            <p class="subtitle" th:text="${project.teamName} + ' · ' + ${project.track}">团队 · 赛道</p>
+        </div>
+        <div class="header-actions">
+            <span class="badge badge-large" th:text="${project.statusLabel}">状态</span>
+            <a class="button-link" th:href="@{/projects/{id}/edit(id=${project.id})}">编辑项目</a>
+            <form class="inline-form"
+                  th:action="@{/projects/{id}/delete(id=${project.id})}"
+                  method="post"
+                  onsubmit="return confirm('确定删除该项目吗？删除后将不在列表中显示。');">
+                <button class="button-link button-danger" type="submit">删除项目</button>
+            </form>
+        </div>
+    </header>
+
+    <div class="alert-success" th:if="${successMessage}" th:text="${successMessage}">操作成功</div>
+
+    <!-- 基本信息和成果标签 -->
+    <div class="detail-grid">
+        <section class="panel detail-card">
+            <h2>基本信息</h2>
+            <dl class="info-grid">
+                <div>
+                    <dt>赛道</dt>
+                    <dd th:text="${project.track}">赛道</dd>
+                </div>
+                <div>
+                    <dt>团队</dt>
+                    <dd th:text="${project.teamName}">团队</dd>
+                </div>
+                <div>
+                    <dt>立项日期</dt>
+                    <dd th:text="${project.startDate != null ? project.startDate : '待记录'}">待记录</dd>
+                </div>
+                <div>
+                    <dt>中期检查</dt>
+                    <dd th:text="${project.midtermDate != null ? project.midtermDate : '待记录'}">待记录</dd>
+                </div>
+                <div>
+                    <dt>结题日期</dt>
+                    <dd th:text="${project.finishDate != null ? project.finishDate : '待记录'}">待记录</dd>
+                </div>
+                <div>
+                    <dt>获奖日期</dt>
+                    <dd th:text="${project.awardDate != null ? project.awardDate : '待记录'}">待记录</dd>
+                </div>
+            </dl>
+            <div class="description">
+                <h3>项目简介</h3>
+                <p th:text="${project.description != null and !#strings.isEmpty(project.description) ? project.description : '暂无简介'}">
+                    暂无简介
+                </p>
+            </div>
+        </section>
+
+        <aside class="panel detail-card">
+            <h2>成果标签</h2>
+            <div class="tag-list" th:if="${not #lists.isEmpty(project.achievementLabels)}">
+                <span class="tag" th:each="label : ${project.achievementLabels}" th:text="${label}">成果</span>
+            </div>
+            <p class="empty-note" th:if="${#lists.isEmpty(project.achievementLabels)}">暂无成果标签</p>
+        </aside>
+    </div>
+
+    <!-- 项目成员 -->
+    <section class="panel detail-card">
+        <h2>项目成员</h2>
+        <p class="empty-note" th:if="${#lists.isEmpty(project.members)}">暂无成员</p>
+        <div class="table-wrap" th:unless="${#lists.isEmpty(project.members)}">
+            <table class="data-table compact-table">
+                <thead>
+                <tr>
+                    <th>角色</th>
+                    <th>姓名</th>
+                    <th>学号</th>
+                    <th>学院</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="member : ${project.members}">
+                    <td th:text="${member.roleLabel}">角色</td>
+                    <td class="project-name" th:text="${member.name}">姓名</td>
+                    <td th:text="${member.studentNo}">学号</td>
+                    <td th:text="${member.college}">学院</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- 立项、中期、结题、获奖时间线 -->
+    <section class="panel detail-card">
+        <h2>项目时间线</h2>
+        <ol class="timeline">
+            <li th:each="node : ${project.timeline}"
+                th:classappend="${node.recorded ? '' : 'is-pending'}">
+                <span class="timeline-dot"></span>
+                <div>
+                    <strong th:text="${node.label}">节点</strong>
+                    <span th:text="${node.recorded ? node.date : '待记录'}">待记录</span>
+                </div>
+            </li>
+        </ol>
+    </section>
+</main>
+</body>
+</html>
+

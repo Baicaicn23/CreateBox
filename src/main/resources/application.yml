@@ -1,0 +1,27 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: createbox
+  # 数据库连接参数从环境变量读取，避免把密码写进仓库
+  datasource:
+    url: ${DB_URL:jdbc:mysql://127.0.0.1:3306/createbox?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true}
+    username: ${DB_USERNAME:createbox_app}
+    password: ${DB_PASSWORD:}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+# MyBatis-Plus 字段映射和逻辑删除配置
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+  global-config:
+    db-config:
+      logic-delete-field: deleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+
+# 开发阶段输出 Mapper SQL，便于学习查询链路
+logging:
+  level:
+    com.createbox.mapper: debug

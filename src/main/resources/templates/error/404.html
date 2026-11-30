@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>项目不存在 | CreateBox</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<main class="page-shell">
+    <!-- 项目不存在或已删除时显示 -->
+    <section class="panel empty-state">
+        <p class="eyebrow">404</p>
+        <h1>项目不存在或已删除</h1>
+        <p>请返回项目列表查看现有档案。</p>
+        <a class="button-link" th:href="@{/projects}">返回项目列表</a>
+    </section>
+</main>
+</body>
+</html>
+

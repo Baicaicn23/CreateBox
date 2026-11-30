@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${mode == 'create' ? '新增项目' : '编辑项目'} + ' | CreateBox'">项目表单 | CreateBox</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<main class="page-shell form-shell">
+    <!-- 返回详情或列表 -->
+    <a class="back-link"
+       th:href="${mode == 'edit'} ? @{/projects/{id}(id=${projectForm.id})} : @{/projects}">
+        ← 返回
+    </a>
+
+    <!-- 表单标题 -->
+    <header class="page-header">
+        <div>
+            <p class="eyebrow">CreateBox</p>
+            <h1 th:text="${mode == 'create' ? '新增项目' : '编辑项目'}">新增项目</h1>
+            <p class="subtitle">先完善项目基本信息，成员和成果将在后续页面继续维护。</p>
+        </div>
+    </header>
+
+    <form class="panel form-panel"
+          th:action="${mode == 'create'} ? @{/projects} : @{/projects/{id}(id=${projectForm.id})}"
+          method="post"
+          th:object="${projectForm}">
+        <input type="hidden" th:field="*{id}">
+
+        <!-- 业务校验产生的全局错误 -->
+        <div class="form-alert" th:if="${#fields.hasGlobalErrors()}">
+            <p th:each="error : ${#fields.globalErrors()}" th:text="${error}">表单错误</p>
+        </div>
+
+        <!-- 项目基本信息 -->
+        <div class="form-grid">
+            <div class="form-field" th:classappend="${#fields.hasErrors('name')} ? 'has-error'">
+                <label for="name">项目名称 <span class="required">*</span></label>
+                <input id="name" type="text" th:field="*{name}" maxlength="100" placeholder="例如：智慧农业监测平台">
+                <p class="field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}">项目名称错误</p>
+            </div>
+
+            <div class="form-field" th:classappend="${#fields.hasErrors('track')} ? 'has-error'">
+                <label for="track">赛道 <span class="required">*</span></label>
+                <input id="track" type="text" th:field="*{track}" maxlength="50" placeholder="例如：科技创新">
+                <p class="field-error" th:if="${#fields.hasErrors('track')}" th:errors="*{track}">赛道错误</p>
+            </div>
+
+            <div class="form-field" th:classappend="${#fields.hasErrors('teamName')} ? 'has-error'">
+                <label for="teamName">团队 <span class="required">*</span></label>
+                <input id="teamName" type="text" th:field="*{teamName}" maxlength="100" placeholder="例如：绿野先锋队">
+                <p class="field-error" th:if="${#fields.hasErrors('teamName')}" th:errors="*{teamName}">团队错误</p>
+            </div>
+
+            <div class="form-field" th:classappend="${#fields.hasErrors('status')} ? 'has-error'">
+                <label for="status">状态 <span class="required">*</span></label>
+                <select id="status" th:field="*{status}">
+                    <option value="">请选择状态</option>
+                    <option th:each="status : ${statuses}"
+                            th:value="${status.code}"
+                            th:text="${status.label}">状态</option>
+                </select>
+                <p class="field-error" th:if="${#fields.hasErrors('status')}" th:errors="*{status}">状态错误</p>
+            </div>
+
+            <div class="form-field" th:classappend="${#fields.hasErrors('startDate')} ? 'has-error'">
+                <label for="startDate">立项日期</label>
+                <input id="startDate" type="date" th:field="*{startDate}">
+                <p class="field-error" th:if="${#fields.hasErrors('startDate')}" th:errors="*{startDate}">日期错误</p>
+            </div>
+
+            <div class="form-field" th:classappend="${#fields.hasErrors('midtermDate')} ? 'has-error'">
+                <label for="midtermDate">中期检查日期</label>
+                <input id="midtermDate" type="date" th:field="*{midtermDate}">
+                <p class="field-error" th:if="${#fields.hasErrors('midtermDate')}" th:errors="*{midtermDate}">日期错误</p>
+            </div>
+
+            <div class="form-field" th:classappend="${#fields.hasErrors('finishDate')} ? 'has-error'">
+                <label for="finishDate">结题日期</label>
+                <input id="finishDate" type="date" th:field="*{finishDate}">
+                <p class="field-error" th:if="${#fields.hasErrors('finishDate')}" th:errors="*{finishDate}">日期错误</p>
+            </div>
+
+            <div class="form-field" th:classappend="${#fields.hasErrors('awardDate')} ? 'has-error'">
+                <label for="awardDate">获奖日期</label>
+                <input id="awardDate" type="date" th:field="*{awardDate}">
+                <p class="field-error" th:if="${#fields.hasErrors('awardDate')}" th:errors="*{awardDate}">日期错误</p>
+            </div>
+        </div>
+
+        <!-- 项目简介 -->
+        <div class="form-field" th:classappend="${#fields.hasErrors('description')} ? 'has-error'">
+            <label for="description">项目简介</label>
+            <textarea id="description" th:field="*{description}" rows="6" maxlength="2000"
+                      placeholder="介绍项目背景、目标和预期成果"></textarea>
+            <p class="field-error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}">简介错误</p>
+        </div>
+
+        <!-- 项目成员：至少一名，且只能有一名负责人 -->
+        <section class="form-section">
+            <div class="section-heading">
+                <div>
+                    <h2>项目成员</h2>
+                    <p class="form-hint">至少填写一名成员，并且只能有一名项目负责人。</p>
+                </div>
+                <button class="button-link button-secondary" type="button" id="add-member">添加成员</button>
+            </div>
+            <p class="field-error" th:errors="*{members}"></p>
+            <div class="member-list" id="member-list">
+                <div class="member-row" th:each="member, stat : *{members}">
+                    <div class="form-field">
+                        <label>角色 <span class="required">*</span></label>
+                        <select th:field="*{members[__${stat.index}__].role}">
+                            <option value="">请选择角色</option>
+                            <option th:each="role : ${roles}"
+                                    th:value="${role.code}"
+                                    th:text="${role.label}">角色</option>
+                        </select>
+                        <p class="field-error" th:errors="*{members[__${stat.index}__].role}"></p>
+                    </div>
+                    <div class="form-field">
+                        <label>姓名 <span class="required">*</span></label>
+                        <input type="text" th:field="*{members[__${stat.index}__].name}" maxlength="50"
+                               placeholder="成员姓名">
+                        <p class="field-error" th:errors="*{members[__${stat.index}__].name}"></p>
+                    </div>
+                    <div class="form-field">
+                        <label>学号 <span class="required">*</span></label>
+                        <input type="text" th:field="*{members[__${stat.index}__].studentNo}" maxlength="32"
+                               placeholder="学生学号">
+                        <p class="field-error" th:errors="*{members[__${stat.index}__].studentNo}"></p>
+                    </div>
+                    <div class="form-field">
+                        <label>学院 <span class="required">*</span></label>
+                        <input type="text" th:field="*{members[__${stat.index}__].college}" maxlength="100"
+                               placeholder="所属学院">
+                        <p class="field-error" th:errors="*{members[__${stat.index}__].college}"></p>
+                    </div>
+                    <button class="button-link button-secondary remove-member" type="button">删除</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 成果标签：一个项目可以选择多个固定类别 -->
+        <section class="form-section">
+            <div class="section-heading">
+                <div>
+                    <h2>成果标签</h2>
+                    <p class="form-hint">已获奖项目至少选择一个成果标签。</p>
+                </div>
+            </div>
+            <div class="tag-options">
+                <label class="checkbox-option" th:each="option : ${achievementOptions}">
+                    <input type="checkbox" th:field="*{achievementTypes}" th:value="${option.code}">
+                    <span th:text="${option.label}">成果标签</span>
+                </label>
+            </div>
+        </section>
+
+        <!-- 保存和取消 -->
+        <div class="form-actions">
+            <button class="button-link button-submit" type="submit">保存</button>
+            <a class="button-link button-secondary"
+               th:href="${mode == 'edit'} ? @{/projects/{id}(id=${projectForm.id})} : @{/projects}">取消</a>
+        </div>
+    </form>
+</main>
+
+<template id="member-row-template">
+    <div class="member-row">
+        <div class="form-field">
+            <label>角色 <span class="required">*</span></label>
+            <select name="members[__INDEX__].role">
+                <option value="">请选择角色</option>
+                <option value="LEADER">项目负责人</option>
+                <option value="CORE">核心成员</option>
+                <option value="MEMBER">普通成员</option>
+            </select>
+            <p class="field-error"></p>
+        </div>
+        <div class="form-field">
+            <label>姓名 <span class="required">*</span></label>
+            <input type="text" name="members[__INDEX__].name" maxlength="50" placeholder="成员姓名">
+            <p class="field-error"></p>
+        </div>
+        <div class="form-field">
+            <label>学号 <span class="required">*</span></label>
+            <input type="text" name="members[__INDEX__].studentNo" maxlength="32" placeholder="学生学号">
+            <p class="field-error"></p>
+        </div>
+        <div class="form-field">
+            <label>学院 <span class="required">*</span></label>
+            <input type="text" name="members[__INDEX__].college" maxlength="100" placeholder="所属学院">
+            <p class="field-error"></p>
+        </div>
+        <button class="button-link button-secondary remove-member" type="button">删除</button>
+    </div>
+</template>
+<script th:src="@{/js/project-form.js}" defer></script>
+</body>
+</html>
+

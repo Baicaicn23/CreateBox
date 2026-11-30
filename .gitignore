@@ -1,0 +1,19 @@
+# Maven build output
+target/
+out/
+
+# IDE
+.idea/
+*.iml
+
+# Local editor settings
+.obsidian/
+
+# OS files
+.DS_Store
+
+# Local secrets and environment files
+.env
+.env.*
+!.env.example
+

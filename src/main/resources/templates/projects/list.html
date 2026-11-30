@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>项目列表 | CreateBox</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<main class="page-shell">
+    <!-- 页面标题和新增入口 -->
+    <header class="page-header">
+        <div>
+            <p class="eyebrow">CreateBox</p>
+            <h1>项目列表</h1>
+            <p class="subtitle">科创竞赛项目档案管理系统</p>
+        </div>
+        <div class="header-actions">
+            <a class="button-link button-secondary" th:href="@{/projects/board}">进度看板</a>
+            <a class="button-link button-secondary"
+               th:href="@{/projects/export(keyword=${projectQuery.keyword},track=${projectQuery.track},status=${projectQuery.status},achievement=${projectQuery.achievement})}">
+                导出 Excel
+            </a>
+            <a class="button-link" th:href="@{/projects/new}">新增项目</a>
+        </div>
+    </header>
+
+    <!-- 顶部统计：全库口径，不受筛选影响 -->
+    <section class="stats-grid">
+        <article class="stat-card">
+            <span>项目总数</span>
+            <strong th:text="${stats.totalProjects}">0</strong>
+        </article>
+        <article class="stat-card">
+            <span>进行中</span>
+            <strong th:text="${stats.inProgressProjects}">0</strong>
+        </article>
+        <article class="stat-card">
+            <span>已获奖</span>
+            <strong th:text="${stats.awardedProjects}">0</strong>
+        </article>
+        <article class="stat-card">
+            <span>成员总人数</span>
+            <strong th:text="${stats.totalMembers}">0</strong>
+        </article>
+    </section>
+
+    <form class="panel filter-panel" method="get" th:action="@{/projects}" th:object="${projectQuery}">
+        <div class="filter-field filter-keyword">
+            <label for="keyword">关键词</label>
+            <input id="keyword" type="text" th:field="*{keyword}" placeholder="项目名或团队名">
+        </div>
+        <div class="filter-field">
+            <label for="track">赛道</label>
+            <select id="track" th:field="*{track}">
+                <option value="">全部赛道</option>
+                <option th:each="track : ${trackOptions}" th:value="${track}" th:text="${track}">赛道</option>
+            </select>
+        </div>
+        <div class="filter-field">
+            <label for="status">状态</label>
+            <select id="status" th:field="*{status}">
+                <option value="">全部状态</option>
+                <option th:each="status : ${statuses}" th:value="${status.code}" th:text="${status.label}">状态</option>
+            </select>
+        </div>
+        <div class="filter-field">
+            <label for="achievement">成果</label>
+            <select id="achievement" th:field="*{achievement}">
+                <option value="">全部成果</option>
+                <option th:each="option : ${achievementOptions}"
+                        th:value="${option.code}"
+                        th:text="${option.label}">成果</option>
+            </select>
+        </div>
+        <div class="filter-actions">
+            <button class="button-link" type="submit">查询</button>
+            <a class="button-link button-secondary" th:href="@{/projects}">重置</a>
+        </div>
+    </form>
+
+    <div class="alert-success" th:if="${successMessage}" th:text="${successMessage}">操作成功</div>
+    <div class="alert-error" th:if="${errorMessage}" th:text="${errorMessage}">操作失败</div>
+
+    <section class="panel">
+        <!-- 没有项目或筛选无结果时显示空状态 -->
+        <div class="empty-state" th:if="${#lists.isEmpty(pageResult.records)}">
+            <h2>没有符合条件的项目</h2>
+            <p>可以调整筛选条件，或者新建一个项目。</p>
+        </div>
+
+        <!-- 项目列表表格 -->
+        <div class="table-wrap" th:unless="${#lists.isEmpty(pageResult.records)}">
+            <table class="data-table list-table">
+                <thead>
+                <tr>
+                    <th>项目名称</th>
+                    <th>赛道</th>
+                    <th>团队</th>
+                    <th>状态</th>
+                    <th>负责人</th>
+                    <th>成员</th>
+                    <th>成果</th>
+                    <th>周期</th>
+                    <th>操作</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="project : ${pageResult.records}">
+                    <td class="project-name">
+                        <a th:href="@{/projects/{id}(id=${project.id})}" th:text="${project.name}">项目名称</a>
+                    </td>
+                    <td th:text="${project.track}">赛道</td>
+                    <td th:text="${project.teamName}">团队</td>
+                    <td><span class="badge" th:text="${project.statusLabel}">状态</span></td>
+                    <td th:text="${project.leaderName}">负责人</td>
+                    <td th:text="${project.memberCount} + ' 人'">0 人</td>
+                    <td>
+                        <span class="tag tag-small"
+                              th:each="label : ${project.achievementLabels}"
+                              th:text="${label}">成果</span>
+                        <span th:if="${#lists.isEmpty(project.achievementLabels)}">—</span>
+                    </td>
+                    <td class="date-range">
+                        <span th:text="${project.startDate != null ? project.startDate : '待定'}">待定</span>
+                        <span>→</span>
+                        <span th:text="${project.finishDate != null ? project.finishDate : '待定'}">待定</span>
+                    </td>
+                    <td>
+                        <a class="table-link" th:href="@{/projects/{id}(id=${project.id})}">查看</a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- 分页：保留当前筛选条件 -->
+        <footer class="pagination" th:if="${pageResult.totalPages > 0}">
+            <span th:text="'共 ' + ${pageResult.total} + ' 条 · 第 ' + ${pageResult.page} + ' / ' + ${pageResult.totalPages} + ' 页'">
+                共 0 条
+            </span>
+            <div class="pagination-actions">
+                <a class="button-link button-secondary"
+                   th:if="${pageResult.hasPrevious}"
+                   th:href="@{/projects(keyword=${projectQuery.keyword},track=${projectQuery.track},status=${projectQuery.status},achievement=${projectQuery.achievement},page=${pageResult.page - 1})}">
+                    上一页
+                </a>
+                <span class="button-link button-secondary is-disabled" th:unless="${pageResult.hasPrevious}">上一页</span>
+                <a class="button-link button-secondary"
+                   th:if="${pageResult.hasNext}"
+                   th:href="@{/projects(keyword=${projectQuery.keyword},track=${projectQuery.track},status=${projectQuery.status},achievement=${projectQuery.achievement},page=${pageResult.page + 1})}">
+                    下一页
+                </a>
+                <span class="button-link button-secondary is-disabled" th:unless="${pageResult.hasNext}">下一页</span>
+            </div>
+        </footer>
+    </section>
+</main>
+</body>
+</html>
+

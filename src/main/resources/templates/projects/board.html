@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>进度看板 | CreateBox</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<main class="page-shell board-shell">
+    <header class="page-header">
+        <div>
+            <p class="eyebrow">CreateBox</p>
+            <h1>进度看板</h1>
+            <p class="subtitle">按项目状态快速掌握整体阶段分布</p>
+        </div>
+        <div class="header-actions">
+            <a class="button-link button-secondary" th:href="@{/projects}">项目列表</a>
+            <a class="button-link" th:href="@{/projects/new}">新增项目</a>
+        </div>
+    </header>
+
+    <!-- 看板筛选：不按状态筛选，状态由四列固定区分 -->
+    <form class="panel filter-panel board-filter-panel"
+          method="get"
+          th:action="@{/projects/board}"
+          th:object="${projectQuery}">
+        <div class="filter-field filter-keyword">
+            <label for="keyword">关键词</label>
+            <input id="keyword" type="text" th:field="*{keyword}" placeholder="项目名或团队名">
+        </div>
+        <div class="filter-field">
+            <label for="track">赛道</label>
+            <select id="track" th:field="*{track}">
+                <option value="">全部赛道</option>
+                <option th:each="track : ${trackOptions}" th:value="${track}" th:text="${track}">赛道</option>
+            </select>
+        </div>
+        <div class="filter-field">
+            <label for="achievement">成果</label>
+            <select id="achievement" th:field="*{achievement}">
+                <option value="">全部成果</option>
+                <option th:each="option : ${achievementOptions}"
+                        th:value="${option.code}"
+                        th:text="${option.label}">成果</option>
+            </select>
+        </div>
+        <div class="filter-actions">
+            <button class="button-link" type="submit">查询</button>
+            <a class="button-link button-secondary" th:href="@{/projects/board}">重置</a>
+        </div>
+    </form>
+
+    <!-- 四状态分栏 -->
+    <section class="board-grid">
+        <section class="board-column"
+                 th:each="column : ${board.columns}"
+                 th:classappend="${'board-column--' + #strings.toLowerCase(column.statusCode)}">
+            <header class="board-column-header">
+                <h2 th:text="${column.statusLabel}">状态</h2>
+                <span class="board-count" th:text="${column.total}">0</span>
+            </header>
+
+            <div class="board-cards">
+                <article class="board-card" th:each="project : ${column.projects}">
+                    <a class="board-card-title"
+                       th:href="@{/projects/{id}(id=${project.id})}"
+                       th:text="${project.name}">项目名称</a>
+                    <p class="board-card-team" th:text="${project.teamName}">团队</p>
+                    <p class="board-card-meta">
+                        <span th:text="${project.track}">赛道</span>
+                        <span>·</span>
+                        <span th:text="${project.leaderName}">负责人</span>
+                    </p>
+                    <div class="board-card-tags" th:if="${not #lists.isEmpty(project.achievementLabels)}">
+                        <span class="tag tag-small"
+                              th:each="label : ${project.achievementLabels}"
+                              th:text="${label}">成果</span>
+                    </div>
+                </article>
+                <p class="board-empty" th:if="${#lists.isEmpty(column.projects)}">暂无项目</p>
+            </div>
+
+            <a class="board-view-all"
+               th:href="@{/projects(keyword=${projectQuery.keyword},track=${projectQuery.track},achievement=${projectQuery.achievement},status=${column.statusCode})}">
+                查看全部 →
+            </a>
+        </section>
+    </section>
+</main>
+</body>
+</html>
+
