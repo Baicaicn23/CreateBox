@@ -6,6 +6,8 @@
 
 > 当前状态：核心功能已完成，通过全流程测试，可本地运行。
 
+> GitHub 仓库：<https://github.com/Baicaicn23/CreateBox>
+
 ## 核心功能
 
 - 项目 CRUD 与多成员管理
