@@ -6,17 +6,14 @@
     <title>进度看板 | CreateBox</title>
     <link rel="stylesheet" th:href="@{/css/app.css}">
 </head>
-<body>
+<body class="app-body">
+<header th:replace="~{fragments/site-header :: siteHeader('board')}"></header>
 <main class="page-shell board-shell">
     <header class="page-header">
         <div>
             <p class="eyebrow">CreateBox</p>
             <h1>进度看板</h1>
             <p class="subtitle">按项目状态快速掌握整体阶段分布</p>
-        </div>
-        <div class="header-actions">
-            <a class="button-link button-secondary" th:href="@{/projects}">项目列表</a>
-            <a class="button-link" th:href="@{/projects/new}">新增项目</a>
         </div>
     </header>
 

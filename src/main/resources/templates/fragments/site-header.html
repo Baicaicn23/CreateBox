@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<body>
+<header class="site-header" th:fragment="siteHeader(active)">
+    <div class="site-header-inner">
+        <a class="brand" th:href="@{/projects}">
+            <span class="brand-mark">CB</span>
+            <span class="brand-copy">
+                <strong>CreateBox</strong>
+                <small>PROJECT ARCHIVE / 01</small>
+            </span>
+        </a>
+        <nav class="main-nav" aria-label="主导航">
+            <a th:href="@{/projects}"
+               th:classappend="${active == 'list'} ? ' is-active'">项目档案</a>
+            <a th:href="@{/projects/board}"
+               th:classappend="${active == 'board'} ? ' is-active'">进度看板</a>
+        </nav>
+        <a class="nav-cta" th:href="@{/projects/new}">
+            <span aria-hidden="true">＋</span> 新建项目
+        </a>
+    </div>
+</header>
+</body>
+</html>
+

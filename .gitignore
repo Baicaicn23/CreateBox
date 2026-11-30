@@ -9,6 +9,9 @@ out/
 # Local editor settings
 .obsidian/
 
+# Local UI design process files and screenshots
+.oil-ui/
+
 # OS files
 .DS_Store
 

@@ -6,7 +6,8 @@
     <title th:text="${project.name} + ' | CreateBox'">项目详情 | CreateBox</title>
     <link rel="stylesheet" th:href="@{/css/app.css}">
 </head>
-<body>
+<body class="app-body">
+<header th:replace="~{fragments/site-header :: siteHeader('list')}"></header>
 <main class="page-shell">
     <!-- 返回列表入口 -->
     <a class="back-link" th:href="@{/projects}">← 返回项目列表</a>
@@ -19,7 +20,9 @@
             <p class="subtitle" th:text="${project.teamName} + ' · ' + ${project.track}">团队 · 赛道</p>
         </div>
         <div class="header-actions">
-            <span class="badge badge-large" th:text="${project.statusLabel}">状态</span>
+            <span class="badge badge-large"
+                  th:classappend="${'badge--' + #strings.toLowerCase(project.statusCode)}"
+                  th:text="${project.statusLabel}">状态</span>
             <a class="button-link" th:href="@{/projects/{id}/edit(id=${project.id})}">编辑项目</a>
             <form class="inline-form"
                   th:action="@{/projects/{id}/delete(id=${project.id})}"
@@ -34,7 +37,7 @@
 
     <!-- 基本信息和成果标签 -->
     <div class="detail-grid">
-        <section class="panel detail-card">
+        <section class="detail-card">
             <h2>基本信息</h2>
             <dl class="info-grid">
                 <div>
@@ -70,7 +73,7 @@
             </div>
         </section>
 
-        <aside class="panel detail-card">
+        <aside class="detail-card detail-card--side">
             <h2>成果标签</h2>
             <div class="tag-list" th:if="${not #lists.isEmpty(project.achievementLabels)}">
                 <span class="tag" th:each="label : ${project.achievementLabels}" th:text="${label}">成果</span>
@@ -80,7 +83,7 @@
     </div>
 
     <!-- 项目成员 -->
-    <section class="panel detail-card">
+    <section class="detail-section">
         <h2>项目成员</h2>
         <p class="empty-note" th:if="${#lists.isEmpty(project.members)}">暂无成员</p>
         <div class="table-wrap" th:unless="${#lists.isEmpty(project.members)}">
@@ -106,7 +109,7 @@
     </section>
 
     <!-- 立项、中期、结题、获奖时间线 -->
-    <section class="panel detail-card">
+    <section class="detail-section">
         <h2>项目时间线</h2>
         <ol class="timeline">
             <li th:each="node : ${project.timeline}"
