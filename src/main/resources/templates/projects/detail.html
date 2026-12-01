@@ -10,7 +10,10 @@
 <header th:replace="~{fragments/site-header :: siteHeader('list')}"></header>
 <main class="page-shell">
     <!-- 返回列表入口 -->
-    <a class="back-link" th:href="@{/projects}">← 返回项目列表</a>
+    <a class="back-link" th:href="@{/projects}">
+        <span th:replace="~{fragments/icons :: arrowLeft}"></span>
+        返回项目列表
+    </a>
 
     <!-- 项目标题、状态和编辑入口 -->
     <header class="detail-header">
@@ -18,17 +21,30 @@
             <p class="eyebrow">项目档案</p>
             <h1 th:text="${project.name}">项目名称</h1>
             <p class="subtitle" th:text="${project.teamName} + ' · ' + ${project.track}">团队 · 赛道</p>
+            <p class="record-meta">
+                <span th:text="'档案编号 NO.' + ${project.id < 10 ? '0' + project.id : project.id}">档案编号 NO.01</span>
+                <span aria-hidden="true">/</span>
+                <span th:text="'成员 ' + ${#lists.size(project.members)} + ' 人'">成员 1 人</span>
+                <span aria-hidden="true">/</span>
+                <span th:text="'成果 ' + ${#lists.size(project.achievementLabels)} + ' 项'">成果 0 项</span>
+            </p>
         </div>
         <div class="header-actions">
             <span class="badge badge-large"
                   th:classappend="${'badge--' + #strings.toLowerCase(project.statusCode)}"
                   th:text="${project.statusLabel}">状态</span>
-            <a class="button-link" th:href="@{/projects/{id}/edit(id=${project.id})}">编辑项目</a>
+            <a class="button-link" th:href="@{/projects/{id}/edit(id=${project.id})}">
+                <span th:replace="~{fragments/icons :: edit}"></span>
+                编辑项目
+            </a>
             <form class="inline-form"
                   th:action="@{/projects/{id}/delete(id=${project.id})}"
                   method="post"
                   onsubmit="return confirm('确定删除该项目吗？删除后将不在列表中显示。');">
-                <button class="button-link button-danger" type="submit">删除项目</button>
+                <button class="button-link button-danger" type="submit">
+                    <span th:replace="~{fragments/icons :: trash}"></span>
+                    删除项目
+                </button>
             </form>
         </div>
     </header>
@@ -98,10 +114,14 @@
                 </thead>
                 <tbody>
                 <tr th:each="member : ${project.members}">
-                    <td th:text="${member.roleLabel}">角色</td>
-                    <td class="project-name" th:text="${member.name}">姓名</td>
-                    <td th:text="${member.studentNo}">学号</td>
-                    <td th:text="${member.college}">学院</td>
+                    <td data-label="角色">
+                        <span class="role-label"
+                              th:classappend="${member.roleCode == 'LEADER'} ? ' role-label--leader'"
+                              th:text="${member.roleLabel}">角色</span>
+                    </td>
+                    <td class="project-name" data-label="姓名" th:text="${member.name}">姓名</td>
+                    <td data-label="学号" th:text="${member.studentNo}">学号</td>
+                    <td data-label="学院" th:text="${member.college}">学院</td>
                 </tr>
                 </tbody>
             </table>
@@ -112,12 +132,17 @@
     <section class="detail-section">
         <h2>项目时间线</h2>
         <ol class="timeline">
-            <li th:each="node : ${project.timeline}"
+            <li th:each="node, stat : ${project.timeline}"
                 th:classappend="${node.recorded ? '' : 'is-pending'}">
                 <span class="timeline-dot"></span>
-                <div>
-                    <strong th:text="${node.label}">节点</strong>
-                    <span th:text="${node.recorded ? node.date : '待记录'}">待记录</span>
+                <div class="timeline-content">
+                    <div class="timeline-heading">
+                        <strong th:text="${node.label}">节点</strong>
+                        <span class="timeline-state"
+                              th:text="${node.recorded ? '已归档' : '待补充'}">待补充</span>
+                    </div>
+                    <span class="timeline-date"
+                          th:text="${node.recorded ? node.date : '待记录'}">待记录</span>
                 </div>
             </li>
         </ol>

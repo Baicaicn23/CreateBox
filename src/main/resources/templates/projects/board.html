@@ -43,8 +43,14 @@
             </select>
         </div>
         <div class="filter-actions">
-            <button class="button-link" type="submit">查询</button>
-            <a class="button-link button-secondary" th:href="@{/projects/board}">重置</a>
+            <button class="button-link" type="submit">
+                <span th:replace="~{fragments/icons :: search}"></span>
+                查询
+            </button>
+            <a class="button-link button-secondary" th:href="@{/projects/board}">
+                <span th:replace="~{fragments/icons :: rotate}"></span>
+                重置
+            </a>
         </div>
     </form>
 
@@ -60,9 +66,13 @@
 
             <div class="board-cards">
                 <article class="board-card" th:each="project : ${column.projects}">
-                    <a class="board-card-title"
-                       th:href="@{/projects/{id}(id=${project.id})}"
-                       th:text="${project.name}">项目名称</a>
+                    <div class="board-card-heading">
+                        <a class="board-card-title"
+                           th:href="@{/projects/{id}(id=${project.id})}"
+                           th:text="${project.name}">项目名称</a>
+                        <span class="board-card-index"
+                              th:text="'NO.' + ${project.id < 10 ? '0' + project.id : project.id}">NO.01</span>
+                    </div>
                     <p class="board-card-team" th:text="${project.teamName}">团队</p>
                     <p class="board-card-meta">
                         <span th:text="${project.track}">赛道</span>
@@ -80,7 +90,8 @@
 
             <a class="board-view-all"
                th:href="@{/projects(keyword=${projectQuery.keyword},track=${projectQuery.track},achievement=${projectQuery.achievement},status=${column.statusCode})}">
-                查看全部 →
+                查看全部
+                <span th:replace="~{fragments/icons :: arrowRight}"></span>
             </a>
         </section>
     </section>

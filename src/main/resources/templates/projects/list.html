@@ -19,6 +19,7 @@
         <div class="header-actions">
             <a class="button-link button-secondary"
                th:href="@{/projects/export(keyword=${projectQuery.keyword},track=${projectQuery.track},status=${projectQuery.status},achievement=${projectQuery.achievement})}">
+                <span th:replace="~{fragments/icons :: download}"></span>
                 导出 Excel
             </a>
         </div>
@@ -27,19 +28,31 @@
     <!-- 顶部统计：全库口径，不受筛选影响 -->
     <section class="stats-grid">
         <article class="stat-card">
-            <span>项目总数</span>
+            <span class="stat-label">
+                <span class="stat-icon" th:insert="~{fragments/icons :: archive}"></span>
+                项目总数
+            </span>
             <strong th:text="${stats.totalProjects}">0</strong>
         </article>
         <article class="stat-card">
-            <span>进行中</span>
+            <span class="stat-label">
+                <span class="stat-icon" th:insert="~{fragments/icons :: activity}"></span>
+                进行中
+            </span>
             <strong th:text="${stats.inProgressProjects}">0</strong>
         </article>
         <article class="stat-card">
-            <span>已获奖</span>
+            <span class="stat-label">
+                <span class="stat-icon" th:insert="~{fragments/icons :: award}"></span>
+                已获奖
+            </span>
             <strong th:text="${stats.awardedProjects}">0</strong>
         </article>
         <article class="stat-card">
-            <span>成员总人数</span>
+            <span class="stat-label">
+                <span class="stat-icon" th:insert="~{fragments/icons :: users}"></span>
+                成员总人数
+            </span>
             <strong th:text="${stats.totalMembers}">0</strong>
         </article>
     </section>
@@ -73,8 +86,14 @@
             </select>
         </div>
         <div class="filter-actions">
-            <button class="button-link" type="submit">查询</button>
-            <a class="button-link button-secondary" th:href="@{/projects}">重置</a>
+            <button class="button-link" type="submit">
+                <span th:replace="~{fragments/icons :: search}"></span>
+                查询
+            </button>
+            <a class="button-link button-secondary" th:href="@{/projects}">
+                <span th:replace="~{fragments/icons :: rotate}"></span>
+                重置
+            </a>
         </div>
     </form>
 
@@ -107,7 +126,11 @@
                 <tbody>
                 <tr th:each="project : ${pageResult.records}">
                     <td class="project-name">
-                        <a th:href="@{/projects/{id}(id=${project.id})}" th:text="${project.name}">项目名称</a>
+                        <div class="project-cell">
+                            <span class="project-index"
+                                  th:text="'NO.' + ${project.id < 10 ? '0' + project.id : project.id}">NO.01</span>
+                            <a th:href="@{/projects/{id}(id=${project.id})}" th:text="${project.name}">项目名称</a>
+                        </div>
                     </td>
                     <td data-label="赛道" th:text="${project.track}">赛道</td>
                     <td data-label="团队" th:text="${project.teamName}">团队</td>
@@ -130,7 +153,10 @@
                         <span th:text="${project.finishDate != null ? project.finishDate : '待定'}">待定</span>
                     </td>
                     <td data-label="操作">
-                        <a class="table-link" th:href="@{/projects/{id}(id=${project.id})}">查看</a>
+                        <a class="table-link" th:href="@{/projects/{id}(id=${project.id})}">
+                            查看
+                            <span th:replace="~{fragments/icons :: arrowRight}"></span>
+                        </a>
                     </td>
                 </tr>
                 </tbody>

@@ -12,12 +12,19 @@
         </a>
         <nav class="main-nav" aria-label="主导航">
             <a th:href="@{/projects}"
-               th:classappend="${active == 'list'} ? ' is-active'">项目档案</a>
+               th:classappend="${active == 'list'} ? ' is-active'">
+                <span th:replace="~{fragments/icons :: archive}"></span>
+                项目档案
+            </a>
             <a th:href="@{/projects/board}"
-               th:classappend="${active == 'board'} ? ' is-active'">进度看板</a>
+               th:classappend="${active == 'board'} ? ' is-active'">
+                <span th:replace="~{fragments/icons :: columns}"></span>
+                进度看板
+            </a>
         </nav>
         <a class="nav-cta" th:href="@{/projects/new}">
-            <span aria-hidden="true">＋</span> 新建项目
+            <span th:replace="~{fragments/icons :: plus}"></span>
+            新建项目
         </a>
     </div>
 </header>

@@ -15,7 +15,10 @@
         <p class="eyebrow">ARCHIVE / NOT FOUND</p>
         <h1>项目不存在或已删除</h1>
         <p>请返回项目列表查看现有档案。</p>
-        <a class="button-link" th:href="@{/projects}">返回项目列表</a>
+        <a class="button-link" th:href="@{/projects}">
+            <span th:replace="~{fragments/icons :: arrowLeft}"></span>
+            返回项目列表
+        </a>
     </section>
 </main>
 </body>

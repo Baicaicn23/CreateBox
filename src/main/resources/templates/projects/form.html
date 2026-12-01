@@ -12,7 +12,8 @@
     <!-- 返回详情或列表 -->
     <a class="back-link"
        th:href="${mode == 'edit'} ? @{/projects/{id}(id=${projectForm.id})} : @{/projects}">
-        ← 返回
+        <span th:replace="~{fragments/icons :: arrowLeft}"></span>
+        返回
     </a>
 
     <!-- 表单标题 -->
@@ -121,7 +122,10 @@
                     <h2><span class="section-index">03</span> 项目成员</h2>
                     <p class="form-hint">至少填写一名成员，并且只能有一名项目负责人。</p>
                 </div>
-                <button class="button-link button-secondary" type="button" id="add-member">添加成员</button>
+                <button class="button-link button-secondary" type="button" id="add-member">
+                    <span th:replace="~{fragments/icons :: plus}"></span>
+                    添加成员
+                </button>
             </div>
             <p class="field-error" th:errors="*{members}"></p>
             <div class="member-list" id="member-list">
@@ -154,7 +158,10 @@
                                placeholder="所属学院">
                         <p class="field-error" th:errors="*{members[__${stat.index}__].college}"></p>
                     </div>
-                    <button class="button-link button-secondary remove-member" type="button">删除</button>
+                    <button class="button-link button-secondary remove-member" type="button">
+                        <span th:replace="~{fragments/icons :: trash}"></span>
+                        删除
+                    </button>
                 </div>
             </div>
         </section>
@@ -179,7 +186,9 @@
         <div class="form-actions">
             <button class="button-link button-submit" type="submit">保存</button>
             <a class="button-link button-secondary"
-               th:href="${mode == 'edit'} ? @{/projects/{id}(id=${projectForm.id})} : @{/projects}">取消</a>
+               th:href="${mode == 'edit'} ? @{/projects/{id}(id=${projectForm.id})} : @{/projects}">
+                取消
+            </a>
         </div>
     </form>
 </main>
@@ -211,7 +220,10 @@
             <input type="text" name="members[__INDEX__].college" maxlength="100" placeholder="所属学院">
             <p class="field-error"></p>
         </div>
-        <button class="button-link button-secondary remove-member" type="button">删除</button>
+        <button class="button-link button-secondary remove-member" type="button">
+            <span th:replace="~{fragments/icons :: trash}"></span>
+            删除
+        </button>
     </div>
 </template>
 <script th:src="@{/js/project-form.js}" defer></script>
